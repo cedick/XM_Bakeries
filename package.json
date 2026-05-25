@@ -1,0 +1,25 @@
+{
+  "name": "xm-bakery",
+  "version": "1.0.0",
+  "description": "Inventory and remote ordering web application backend for XM Bakery, Kigali",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "keywords": [
+    "node",
+    "express",
+    "mysql",
+    "bakery",
+    "inventory"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ejs": "^5.0.2",
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0"
+  }
+}

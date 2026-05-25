@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XM Bakery - Admin Panel</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <header class="bg-gray-900 text-white p-4 shadow flex justify-between items-center">
+        <h1 class="text-xl font-bold">⚙️ XM Bakery Admin Panel</h1>
+        <a href="/" class="bg-amber-600 px-4 py-2 rounded text-sm hover:bg-amber-700 transition">Back to Store</a>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-1 space-y-6">
+            <section class="bg-white p-4 rounded shadow">
+                <h2 class="text-lg font-bold mb-4 border-b pb-2">📊 Automated Sales Report</h2>
+                <div class="space-y-2">
+                    <p class="text-sm text-gray-600">Total Completed Orders: <strong class="text-gray-900 text-base"><%= salesReport.total_orders || 0 %></strong></p>
+                    <p class="text-sm text-gray-600">Gross Sales Revenue: <strong class="text-emerald-600 text-lg"><%= salesReport.total_revenue || 0 %> RWF</strong></p>
+                </div>
+            </section>
+
+            <section class="bg-white p-4 rounded shadow">
+                <h2 class="text-lg font-bold mb-4 border-b pb-2">➕ Register New Product/Stock</h2>
+                <form id="addProductForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase mb-1">Product Name</label>
+                        <input type="text" id="name" required class="w-full border p-2 rounded text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase mb-1">Category</label>
+                        <select id="category" class="w-full border p-2 rounded text-sm">
+                            <option value="Bread">Bread</option>
+                            <option value="Pastry">Pastry</option>
+                            <option value="Ingredients">Ingredients</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase mb-1">Price (RWF)</label>
+                            <input type="number" id="price" required class="w-full border p-2 rounded text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase mb-1">Quantity</label>
+                            <input type="number" id="quantity" required class="w-full border p-2 rounded text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-bold text-sm hover:bg-blue-700">Save to Inventory</button>
+                </form>
+            </section>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            <section class="bg-white p-4 rounded shadow">
+                <h2 class="text-lg font-bold mb-4 border-b pb-2">📦 Live Inventory Tracking Levels</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-2">Item</th>
+                                <th class="p-2">Category</th>
+                                <th class="p-2">Stock Level</th>
+                                <th class="p-2">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% products.forEach(p => { %>
+                                <tr class="border-b">
+                                    <td class="p-2 font-medium"><%= p.name %></td>
+                                    <td class="p-2 text-gray-500"><%= p.category %></td>
+                                    <td class="p-2 font-bold"><%= p.quantity %> units</td>
+                                    <td class="p-2">
+                                        <span class="px-2 py-0.5 text-xs rounded-full font-bold <%= p.quantity < 10 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700' %>">
+                                            <%= p.quantity < 10 ? 'Low Stock Alert' : 'Healthy' %>
+                                        </span>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="bg-white p-4 rounded shadow">
+                <h2 class="text-lg font-bold mb-4 border-b pb-2">👥 Manage Customer Profiles (Real-Time)</h2>
+                <div class="space-y-2">
+                    <% customers.forEach(c => { %>
+                        <div class="flex justify-between items-center border p-3 rounded bg-gray-50">
+                            <div>
+                                <p class="font-bold text-gray-900"><%= c.name %> (<%= c.email %>)</p>
+                                <p class="text-xs text-gray-500">Access Rank Hierarchy Level: <span class="capitalize text-blue-600 font-semibold"><%= c.role %></span></p>
+                            </div>
+                            <button onclick="editCustomer('<%= c.id %>', '<%= c.name %>', '<%= c.email %>')" class="bg-gray-200 text-gray-700 px-3 py-1 text-xs font-semibold rounded hover:bg-gray-300">
+                                Modify Account
+                            </button>
+                        </div>
+                    <% }) %>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Handle Form Submission for Adding Products
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const response = await fetch('/api/products/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('name').value,
+                    category: document.getElementById('category').value,
+                    price: parseFloat(document.getElementById('price').value),
+                    quantity: parseInt(document.getElementById('quantity').value)
+                })
+            });
+            if (response.ok) {
+                alert('Product successfully cataloged!');
+                window.location.reload();
+            }
+        });
+
+        // Handle Customer Updates in Real Time
+        async function editCustomer(id, currentName, currentEmail) {
+            const newName = prompt("Update customer name:", currentName);
+            if (!newName) return;
+            
+            const response = await fetch(`/api/reports/customer/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: newName, email: currentEmail, role: 'customer' })
+            });
+
+            if (response.ok) {
+                alert('Customer information updated in real-time!');
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
